@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ supplier.name }} - Stock Management System{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="mb-6">
+        <ol class="flex items-center space-x-2 text-sm">
+            <li><a href="{% url 'suppliers:supplier_list' %}" class="text-primary-600">Suppliers</a></li>
+            <li><span class="text-gray-400">/</span></li>
+            <li class="text-gray-700">{{ supplier.name }}</li>
+        </ol>
+    </nav>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">{{ supplier.name }}</h1>
+                        <p class="text-sm text-gray-500 font-mono">{{ supplier.code }}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="{% url 'suppliers:supplier_update' supplier.pk %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Edit</a>
+                        <a href="{% url 'suppliers:supplier_delete' supplier.pk %}" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">Delete</a>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><p class="text-sm text-gray-500">Email</p><p class="font-medium">{{ supplier.email|default:"N/A" }}</p></div>
+                    <div><p class="text-sm text-gray-500">Phone</p><p class="font-medium">{{ supplier.phone|default:"N/A" }}</p></div>
+                    <div><p class="text-sm text-gray-500">Address</p><p class="font-medium">{{ supplier.address|default:"N/A" }}</p></div>
+                    <div><p class="text-sm text-gray-500">City/Country</p><p class="font-medium">{{ supplier.city }}, {{ supplier.country }}</p></div>
+                    <div><p class="text-sm text-gray-500">Payment Terms</p><p class="font-medium">{{ supplier.payment_terms }}</p></div>
+                    <div><p class="text-sm text-gray-500">Lead Time</p><p class="font-medium">{{ supplier.lead_time_days }} days</p></div>
+                    <div><p class="text-sm text-gray-500">Rating</p><p class="font-medium">{{ supplier.rating }}/5</p></div>
+                    <div><p class="text-sm text-gray-500">Tax ID</p><p class="font-medium">{{ supplier.tax_id|default:"N/A" }}</p></div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Contacts</h2>
+                {% for contact in contacts %}
+                <div class="py-3 {% if not forloop.last %}border-b border-gray-100{% endif %}">
+                    <p class="font-medium text-gray-900">{{ contact.name }}</p>
+                    {% if contact.title %}<p class="text-xs text-gray-500">{{ contact.title }}</p>{% endif %}
+                    <p class="text-sm text-gray-600">{{ contact.email }}</p>
+                    {% if contact.is_primary %}<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-100 text-primary-800">Primary</span>{% endif %}
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-sm">No contacts</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

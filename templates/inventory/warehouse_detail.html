@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ warehouse.name }} - Stock Management System{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="mb-6">
+        <ol class="flex items-center space-x-2 text-sm">
+            <li><a href="{% url 'inventory:warehouse_list' %}" class="text-primary-600">Warehouses</a></li>
+            <li><span class="text-gray-400">/</span></li>
+            <li class="text-gray-700">{{ warehouse.name }}</li>
+        </ol>
+    </nav>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex justify-between items-start">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">{{ warehouse.name }}</h1>
+                <p class="text-sm text-gray-500 font-mono">{{ warehouse.code }}</p>
+                <p class="text-sm text-gray-600 mt-1">{{ warehouse.location }}</p>
+            </div>
+            <a href="{% url 'inventory:warehouse_update' warehouse.pk %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Edit</a>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t">
+            <div><p class="text-sm text-gray-500">Current Stock</p><p class="text-xl font-bold">{{ warehouse.current_stock_units }}</p></div>
+            <div><p class="text-sm text-gray-500">Capacity</p><p class="text-xl font-bold">{{ warehouse.capacity|default:"Unlimited" }}</p></div>
+            <div><p class="text-sm text-gray-500">Utilization</p><p class="text-xl font-bold">{{ warehouse.utilization_percentage }}%</p></div>
+            <div><p class="text-sm text-gray-500">Manager</p><p class="text-lg font-medium">{{ warehouse.manager|default:"N/A" }}</p></div>
+        </div>
+    </div>
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Stock at this warehouse</h2>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Quantity</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Value</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for stock in stock_entries %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ stock.product.name }} <span class="text-gray-400 font-mono">({{ stock.product.sku }})</span></td>
+                    <td class="px-6 py-4 text-sm text-right font-medium">{{ stock.quantity }}</td>
+                    <td class="px-6 py-4 text-sm text-right">${{ stock.line_value|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-6 py-8 text-center text-gray-500">No stock entries</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

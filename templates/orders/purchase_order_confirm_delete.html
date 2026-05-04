@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete Purchase Order - Stock Management System{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <h1 class="text-xl font-bold text-gray-900 mb-4">Delete Purchase Order</h1>
+        <p class="text-gray-600 mb-6">Are you sure you want to delete <strong>PO-{{ object.order_number }}</strong>?</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="flex justify-end space-x-3">
+                <a href="{% url 'orders:purchase_order_list' %}" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Cancel</a>
+                <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

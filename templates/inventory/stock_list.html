@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Stock Levels - Stock Management System{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Stock Levels</h1>
+            <p class="text-sm text-gray-500">{{ stocks|length }} entries</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'inventory:stock_adjust' %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Adjust Stock</a>
+            <a href="{% url 'inventory:stock_transfer' %}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">Transfer</a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+        <form method="get" class="flex flex-col md:flex-row gap-4">
+            <div class="w-full md:w-64">
+                <select name="warehouse" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                    <option value="">All Warehouses</option>
+                    {% for wh in warehouses %}
+                    <option value="{{ wh.id }}" {% if selected_warehouse == wh.id|stringformat:"s" %}selected{% endif %}>{{ wh.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex items-center">
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" name="low_stock" value="1" {% if low_stock_filter %}checked{% endif %} class="rounded text-purple-600">
+                    <span class="text-sm text-gray-700">Show low stock only</span>
+                </label>
+            </div>
+            <button type="submit" class="px-6 py-2 bg-gray-800 text-white rounded-lg text-sm hover:bg-gray-700">Filter</button>
+        </form>
+    </div>
+
+    <!-- Stock Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">SKU</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Warehouse</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Quantity</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Reserved</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Available</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Value</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for stock in stocks %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ stock.product.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 font-mono">{{ stock.product.sku }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-700">{{ stock.warehouse.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 text-right font-medium">{{ stock.quantity }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600 text-right">{{ stock.reserved_quantity }}</td>
+                    <td class="px-6 py-4 text-sm text-right font-medium">{{ stock.available_quantity }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900 text-right">${{ stock.line_value|floatformat:2 }}</td>
+                    <td class="px-6 py-4 text-center">
+                        {% if stock.is_low_stock %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Low</span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">OK</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="px-6 py-12 text-center text-gray-500">No stock entries found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+# Stock Management System - Dependencies
+# Django 6 compatible
+
+Django>=4.2,<6.1
+django-unfold>=0.40.0
+django-import-export>=4.0.0
+Pillow>=10.0.0

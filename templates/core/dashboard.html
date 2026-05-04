@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Stock Management System{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <p class="mt-1 text-sm text-gray-500">Overview of your inventory and order management</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Products -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Total Products</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">{{ total_products }}</p>
+                </div>
+                <div class="p-3 bg-purple-100 rounded-lg">
+                    <span class="text-2xl">📦</span>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'products:product_list' %}" class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                    View all products →
+                </a>
+            </div>
+        </div>
+
+        <!-- Stock Value -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Total Stock Value</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">${{ total_stock_value|floatformat:0 }}</p>
+                </div>
+                <div class="p-3 bg-green-100 rounded-lg">
+                    <span class="text-2xl">💰</span>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'inventory:stock_list' %}" class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                    View stock levels →
+                </a>
+            </div>
+        </div>
+
+        <!-- Pending Purchase Orders -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Pending Purchase Orders</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-1">{{ pending_purchase_orders }}</p>
+                </div>
+                <div class="p-3 bg-blue-100 rounded-lg">
+                    <span class="text-2xl">🛒</span>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'orders:purchase_order_list' %}?status=pending" class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                    View purchase orders →
+                </a>
+            </div>
+        </div>
+
+        <!-- Low Stock Items -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Low Stock Alerts</p>
+                    <p class="text-3xl font-bold {% if low_stock_items %}text-red-600{% else %}text-gray-900{% endif %} mt-1">{{ low_stock_items|length }}</p>
+                </div>
+                <div class="p-3 {% if low_stock_items %}bg-red-100{% else %}bg-gray-100{% endif %} rounded-lg">
+                    <span class="text-2xl">⚠️</span>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'inventory:stock_list' %}?low_stock=1" class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                    View alerts →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary Stats Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-amber-100 rounded-lg">
+                    <span class="text-xl">🏭</span>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Total Stock Units</p>
+                    <p class="text-xl font-bold text-gray-900">{{ total_stock_units }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-indigo-100 rounded-lg">
+                    <span class="text-xl">🚚</span>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Active Suppliers</p>
+                    <p class="text-xl font-bold text-gray-900">{{ total_suppliers }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-teal-100 rounded-lg">
+                    <span class="text-xl">📋</span>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Pending Sales Orders</p>
+                    <p class="text-xl font-bold text-gray-900">{{ pending_sales_orders }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            <a href="{% url 'products:product_create' %}" class="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors">
+                <span class="text-2xl mb-2">➕</span>
+                <span class="text-xs font-medium text-gray-700">New Product</span>
+            </a>
+            <a href="{% url 'inventory:stock_adjust' %}" class="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors">
+                <span class="text-2xl mb-2">📊</span>
+                <span class="text-xs font-medium text-gray-700">Adjust Stock</span>
+            </a>
+            <a href="{% url 'inventory:stock_transfer' %}" class="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors">
+                <span class="text-2xl mb-2">🔄</span>
+                <span class="text-xs font-medium text-gray-700">Transfer Stock</span>
+            </a>
+            <a href="{% url 'orders:purchase_order_create' %}" class="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors">
+                <span class="text-2xl mb-2">🛒</span>
+                <span class="text-xs font-medium text-gray-700">New PO</span>
+            </a>
+            <a href="{% url 'orders:sales_order_create' %}" class="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors">
+                <span class="text-2xl mb-2">💰</span>
+                <span class="text-xs font-medium text-gray-700">New SO</span>
+            </a>
+            <a href="/admin/" class="flex flex-col items-center p-4 rounded-lg border border-gray-200 hover:border-primary-300 hover:bg-primary-50 transition-colors">
+                <span class="text-2xl mb-2">⚙️</span>
+                <span class="text-xs font-medium text-gray-700">Admin Panel</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Two Column Layout: Low Stock + Recent Movements -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Low Stock Alerts -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">Low Stock Alerts</h2>
+            </div>
+            {% if low_stock_items %}
+            <div class="divide-y divide-gray-100">
+                {% for stock in low_stock_items %}
+                <div class="px-6 py-3 flex items-center justify-between hover:bg-gray-50">
+                    <div class="flex items-center space-x-3">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                            Low
+                        </span>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">{{ stock.product.name }}</p>
+                            <p class="text-xs text-gray-500">{{ stock.product.sku }} &middot; {{ stock.warehouse.name }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-red-600">{{ stock.quantity }}</p>
+                        <p class="text-xs text-gray-500">Min: {{ stock.product.reorder_level }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="px-6 py-8 text-center text-gray-500">
+                <span class="text-4xl">✅</span>
+                <p class="mt-2">All stock levels are healthy</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Stock Movements -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">Recent Stock Movements</h2>
+            </div>
+            {% if recent_movements %}
+            <div class="divide-y divide-gray-100">
+                {% for movement in recent_movements %}
+                <div class="px-6 py-3 flex items-center justify-between hover:bg-gray-50">
+                    <div class="flex items-center space-x-3">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if movement.movement_type == 'in' %}bg-green-100 text-green-800
+                            {% elif movement.movement_type == 'out' %}bg-red-100 text-red-800
+                            {% elif movement.movement_type == 'transfer' %}bg-blue-100 text-blue-800
+                            {% else %}bg-amber-100 text-amber-800{% endif %}">
+                            {{ movement.get_movement_type_display }}
+                        </span>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">{{ movement.product.name }}</p>
+                            <p class="text-xs text-gray-500">{{ movement.warehouse.name }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-medium {% if movement.movement_type == 'out' %}text-red-600{% else %}text-green-600{% endif %}">
+                            {% if movement.movement_type == 'out' %}-{% else %}+{% endif %}{{ movement.quantity }}
+                        </p>
+                        <p class="text-xs text-gray-500">{{ movement.created_at|date:"M d, H:i" }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="px-6 py-8 text-center text-gray-500">
+                <span class="text-4xl">📋</span>
+                <p class="mt-2">No recent movements</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Purchase Orders -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-semibold text-gray-900">Recent Purchase Orders</h2>
+                <a href="{% url 'orders:purchase_order_list' %}" class="text-sm text-primary-600 hover:text-primary-700">View all →</a>
+            </div>
+            {% if recent_purchase_orders %}
+            <div class="divide-y divide-gray-100">
+                {% for order in recent_purchase_orders %}
+                <div class="px-6 py-3 flex items-center justify-between hover:bg-gray-50">
+                    <div>
+                        <p class="text-sm font-medium text-gray-900">PO-{{ order.order_number }}</p>
+                        <p class="text-xs text-gray-500">{{ order.supplier.name }}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if order.status == 'received' %}bg-green-100 text-green-800
+                            {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                            {% elif order.status == 'pending' %}bg-amber-100 text-amber-800
+                            {% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                        <p class="text-xs text-gray-500 mt-1">${{ order.total_amount|floatformat:2 }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="px-6 py-8 text-center text-gray-500">
+                <p>No purchase orders yet</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Sales Orders -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-semibold text-gray-900">Recent Sales Orders</h2>
+                <a href="{% url 'orders:sales_order_list' %}" class="text-sm text-primary-600 hover:text-primary-700">View all →</a>
+            </div>
+            {% if recent_sales_orders %}
+            <div class="divide-y divide-gray-100">
+                {% for order in recent_sales_orders %}
+                <div class="px-6 py-3 flex items-center justify-between hover:bg-gray-50">
+                    <div>
+                        <p class="text-sm font-medium text-gray-900">SO-{{ order.order_number }}</p>
+                        <p class="text-xs text-gray-500">{{ order.customer.name }}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if order.status == 'delivered' %}bg-green-100 text-green-800
+                            {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                            {% elif order.status == 'pending' %}bg-amber-100 text-amber-800
+                            {% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                        <p class="text-xs text-gray-500 mt-1">${{ order.total_amount|floatformat:2 }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="px-6 py-8 text-center text-gray-500">
+                <p>No sales orders yet</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

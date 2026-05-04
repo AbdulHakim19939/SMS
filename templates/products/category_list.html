@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Categories - Stock Management System{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">Categories</h1>
+        <a href="{% url 'products:category_create' %}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700">+ Add Category</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for category in categories %}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="font-semibold text-gray-900">{{ category.name }}</h3>
+                    {% if category.parent %}<p class="text-xs text-gray-500">Parent: {{ category.parent.name }}</p>{% endif %}
+                </div>
+                <div class="flex space-x-2">
+                    <a href="{% url 'products:category_update' category.pk %}" class="text-blue-600 hover:text-blue-800 text-sm">Edit</a>
+                    <a href="{% url 'products:category_delete' category.pk %}" class="text-red-600 hover:text-red-800 text-sm">Delete</a>
+                </div>
+            </div>
+            {% if category.description %}<p class="text-sm text-gray-600 mt-2">{{ category.description }}</p>{% endif %}
+        </div>
+        {% empty %}
+        <div class="col-span-3 text-center py-12 text-gray-500">
+            No categories yet. <a href="{% url 'products:category_create' %}" class="text-primary-600">Add one</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

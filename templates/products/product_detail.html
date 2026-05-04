@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Stock Management System{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Breadcrumb -->
+    <nav class="mb-6">
+        <ol class="flex items-center space-x-2 text-sm">
+            <li><a href="{% url 'products:product_list' %}" class="text-primary-600 hover:text-primary-700">Products</a></li>
+            <li><span class="text-gray-400">/</span></li>
+            <li class="text-gray-700">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Product Details -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">{{ product.name }}</h1>
+                        <p class="text-sm text-gray-500 font-mono mt-1">SKU: {{ product.sku }}</p>
+                        {% if product.barcode %}<p class="text-sm text-gray-500 font-mono">Barcode: {{ product.barcode }}</p>{% endif %}
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="{% url 'products:product_update' product.pk %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Edit</a>
+                        <a href="{% url 'products:product_delete' product.pk %}" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">Delete</a>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <p class="text-sm text-gray-500">Category</p>
+                        <p class="font-medium text-gray-900">{{ product.category.name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Unit</p>
+                        <p class="font-medium text-gray-900">{{ product.get_unit_display }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Unit Price</p>
+                        <p class="font-medium text-gray-900 text-lg">${{ product.unit_price|floatformat:2 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Cost Price</p>
+                        <p class="font-medium text-gray-900">${{ product.cost_price|floatformat:2 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Profit Margin</p>
+                        <p class="font-medium {% if product.profit_margin < 20 %}text-red-600{% else %}text-green-600{% endif %}">{{ product.profit_margin }}%</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Reorder Level</p>
+                        <p class="font-medium text-gray-900">{{ product.reorder_level }}</p>
+                    </div>
+                </div>
+
+                {% if product.description %}
+                <div class="mb-6">
+                    <p class="text-sm text-gray-500 mb-1">Description</p>
+                    <p class="text-gray-700">{{ product.description }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Stock Summary -->
+        <div>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Stock Summary</h2>
+                <div class="text-center mb-4">
+                    <p class="text-sm text-gray-500">Total Stock</p>
+                    <p class="text-4xl font-bold {% if product.is_low_stock %}text-red-600{% else %}text-gray-900{% endif %}">
+                        {{ product.total_stock }}
+                    </p>
+                    {% if product.is_low_stock %}
+                    <span class="inline-flex items-center mt-2 px-3 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        Below Reorder Level
+                    </span>
+                    {% else %}
+                    <span class="inline-flex items-center mt-2 px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Stock OK
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if stock_entries %}
+                <h3 class="text-sm font-medium text-gray-500 mt-6 mb-2">By Warehouse</h3>
+                <div class="space-y-2">
+                    {% for stock in stock_entries %}
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="text-sm text-gray-700">{{ stock.warehouse.name }}</span>
+                        <span class="text-sm font-medium {% if stock.quantity <= product.reorder_level %}text-red-600{% else %}text-gray-900{% endif %}">
+                            {{ stock.quantity }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
