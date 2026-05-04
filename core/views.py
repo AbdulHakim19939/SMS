@@ -24,11 +24,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context["total_categories"] = Category.objects.count()
 
         # Inventory stats
-        context["total_stock_value"] = (
-            Stock.objects.annotate(
-                line_value=F("quantity") * F("product__unit_price")
-            ).aggregate(total=Coalesce(Sum("line_value"), 0))["total"]
-        )
+        total_stock_value = 0
+        for stock in Stock.objects.select_related("product"):
+            total_stock_value += stock.quantity * stock.product.unit_price
+        context["total_stock_value"] = total_stock_value
         context["total_stock_units"] = Stock.objects.aggregate(
             total=Coalesce(Sum("quantity"), 0)
         )["total"]
